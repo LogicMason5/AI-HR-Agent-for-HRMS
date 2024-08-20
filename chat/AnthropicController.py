@@ -5,12 +5,12 @@ from langchain_core.messages import AIMessage
 
 from chat.BaseController import BaseController
 
+DEFAULT_MODEL = "claude-3-haiku-20240307"
+DEFAULT_MAX_TOKENS = 1000
+
 
 class AnthropicController(BaseController):
     """Class to control conversation with Anthropic's Claude model"""
-
-    DEFAULT_MODEL = "claude-3-haiku-20240307"
-    DEFAULT_MAX_TOKENS = 1000
 
     def __init__(
         self,
@@ -18,7 +18,7 @@ class AnthropicController(BaseController):
         api_key: Optional[str] = None,
         temperature: Optional[float] = 0.0,
         max_tokens: Optional[int] = DEFAULT_MAX_TOKENS,
-        tools: Optional[list] = [],
+        tools: Optional[list] = None,
         streaming: bool = True,
     ):
         """
@@ -32,6 +32,9 @@ class AnthropicController(BaseController):
             tools (Optional[list]): A list of tools to bind to the model. Defaults to an empty list.
             streaming (bool): Whether to use streaming mode. Defaults to True.
         """
+
+        tools = tools or []
+
         self.client = ChatAnthropic(
             anthropic_api_key=api_key,
             model=model_name,
@@ -39,15 +42,6 @@ class AnthropicController(BaseController):
             max_tokens=max_tokens,
             streaming=streaming,
         ).bind_tools(tools)
-
-    def get_client(self):
-        """
-        Get the client instance.
-
-        Returns:
-            The client instance used for communication with the model.
-        """
-        return self.client
 
     async def get_output(self, messages: list) -> AIMessage:
         return await self.client.ainvoke(messages)
